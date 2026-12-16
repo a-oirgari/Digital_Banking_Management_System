@@ -36,7 +36,7 @@ class User(Base):
     statut: Mapped[UserStatus] = mapped_column(
         Enum(UserStatus, native_enum=False, length=20), default=UserStatus.ACTIF
     )
-    id_role: Mapped[int] = mapped_column(ForeignKey("roles.id"))  # un seul rôle par user
+    id_role: Mapped[int] = mapped_column(ForeignKey("roles.id"))
 
 
     role: Mapped[Role] = relationship(lazy="joined")
