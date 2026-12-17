@@ -13,7 +13,7 @@ from app.users.service import UserService
 class AffectationServiceImpl(AffectationService):
     def __init__(self, repo: AffectationRepository, user_service: UserService):
         self.repo = repo
-        self.user_service = user_service  # on passe par le SERVICE users, jamais son repository
+        self.user_service = user_service
 
     def assign(self, client_id: int, manager_id: int) -> Affectation:
         client = self.user_service.get_user(client_id)
