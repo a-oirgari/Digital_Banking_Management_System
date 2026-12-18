@@ -38,6 +38,6 @@ class TransactionResponse(BaseModel):
     montant: Decimal
     date: datetime
     motif: str | None
-    id_compte: int | None = None                # dépôt / retrait
-    id_compte_source: int | None = None         # virement
-    id_compte_destination: int | None = None     # virement
+    id_compte: int | None = None
+    id_compte_source: int | None = None
+    id_compte_destination: int | None = None

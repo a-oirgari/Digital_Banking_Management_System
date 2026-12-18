@@ -39,7 +39,7 @@ class TransactionRepository:
             selectinload(Transaction.retrait),
             selectinload(Transaction.virement),
         )
-        if account_ids is not None:  # None = tout voir (admin)
+        if account_ids is not None:
             stmt = stmt.where(
                 or_(
                     Transaction.id.in_(
@@ -48,7 +48,7 @@ class TransactionRepository:
                     Transaction.id.in_(
                         select(Retrait.id_transaction).where(Retrait.id_compte.in_(account_ids))
                     ),
-                    # Un virement apparaît dans l'historique des DEUX comptes
+
                     Transaction.id.in_(
                         select(Virement.id_transaction).where(
                             or_(
