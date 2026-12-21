@@ -8,6 +8,7 @@ from app.users.models import RoleName, User, UserStatus
 from app.users.repository import UserRepository
 from app.users.schemas import UserCreate, UserUpdate
 from app.users.service import UserService
+from app.auth.security import hash_password
 
 
 class UserServiceImpl(UserService):
@@ -27,7 +28,13 @@ class UserServiceImpl(UserService):
         if self.repo.get_by_email(email):
             raise EmailAlreadyUsedException()
         role = self.repo.get_role_by_name(data.role)
-        user = User(nom=data.nom, prenom=data.prenom, email=email, role=role)
+        user = User(
+            nom=data.nom,
+            prenom=data.prenom,
+            email=email,
+            mot_de_passe_hash=hash_password(data.mot_de_passe),
+            role=role,
+        )
         self.repo.add(user)
         self.repo.commit()
         return user
@@ -56,3 +63,6 @@ class UserServiceImpl(UserService):
     def list_users(self, pagination, q=None, role=None, statut=None, ids=None,
                    sort_by="id", order="asc") -> tuple[list[User], int]:
         return self.repo.search(pagination, q, role, statut, ids, sort_by, order)
+
+    def get_user_by_email(self, email: str) -> User | None:
+        return self.repo.get_by_email(email.lower())
