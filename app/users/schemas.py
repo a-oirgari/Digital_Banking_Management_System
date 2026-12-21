@@ -7,6 +7,7 @@ class UserCreate(BaseModel):
     nom: str = Field(min_length=1, max_length=100)
     prenom: str = Field(min_length=1, max_length=100)
     email: EmailStr
+    mot_de_passe: str = Field(min_length=8, max_length=72)
     role: RoleName
 
 
