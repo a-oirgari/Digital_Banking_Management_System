@@ -17,7 +17,6 @@ class Settings(BaseSettings):
     ADMIN_EMAIL: str = "admin@finbank.ma"
     ADMIN_PASSWORD: str = ""
 
-
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-flash-latest"
     GEMINI_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta"
