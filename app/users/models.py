@@ -32,7 +32,8 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     nom: Mapped[str] = mapped_column(String(100))
     prenom: Mapped[str] = mapped_column(String(100))
-    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)  # email unique
+    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    mot_de_passe_hash: Mapped[str | None] = mapped_column(String(255), default=None)
     statut: Mapped[UserStatus] = mapped_column(
         Enum(UserStatus, native_enum=False, length=20), default=UserStatus.ACTIF
     )
