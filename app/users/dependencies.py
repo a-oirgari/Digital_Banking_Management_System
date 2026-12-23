@@ -1,11 +1,13 @@
 from typing import Annotated
 
 from fastapi import Depends
-from fastapi.security import APIKeyHeader
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.auth.exceptions import InvalidTokenException, MissingTokenException  # NOUVEAU
+from app.auth.security import ACCESS_TOKEN, decode_token                       # NOUVEAU
 from app.core.database import get_db
-from app.core.exceptions import ForbiddenException, UnauthorizedException
+from app.core.exceptions import ForbiddenException
 from app.users.exceptions import UserBlockedException, UserNotFoundException
 from app.users.models import RoleName, User, UserStatus
 from app.users.repository import UserRepository
@@ -26,19 +28,24 @@ def get_user_service(
 UserServiceDep = Annotated[UserService, Depends(get_user_service)]
 
 
-api_key_header = APIKeyHeader(name="X-User-Id", auto_error=False)
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_current_user(
-    raw_id: Annotated[str | None, Depends(api_key_header)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
     service: UserServiceDep,
 ) -> User:
-    if raw_id is None or not raw_id.isdigit():
-        raise UnauthorizedException("Header X-User-Id manquant ou invalide")
+    if credentials is None:
+        raise MissingTokenException()
+
+
+    user_id = decode_token(credentials.credentials, ACCESS_TOKEN)
+
     try:
-        user = service.get_user(int(raw_id))
+        user = service.get_user(user_id)
     except UserNotFoundException:
-        raise UnauthorizedException("Utilisateur inconnu")
+        raise InvalidTokenException("Utilisateur introuvable pour ce token")
+
     if user.statut == UserStatus.BLOQUE:
         raise UserBlockedException()
     return user
