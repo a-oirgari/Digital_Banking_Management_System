@@ -1,10 +1,15 @@
 from sqlalchemy import select
 
+from app.auth.security import hash_password
+from app.core.config import settings
 from app.core.database import SessionLocal
 from app.users.models import Role, RoleName, User, UserStatus
 
 
 def seed() -> None:
+    if not settings.ADMIN_PASSWORD:
+        raise SystemExit("ADMIN_PASSWORD est vide : renseigne-le dans le fichier .env")
+
     with SessionLocal() as db:
         roles: dict[RoleName, Role] = {}
         for name in RoleName:
@@ -15,18 +20,23 @@ def seed() -> None:
             roles[name] = role
         db.flush()
 
-        if db.scalar(select(User).where(User.email == "admin@finbank.ma")) is None:
+        email = settings.ADMIN_EMAIL.lower()
+        admin = db.scalar(select(User).where(User.email == email))
+        if admin is None:
             db.add(
                 User(
                     nom="Admin",
                     prenom="Super",
-                    email="admin@finbank.ma",
+                    email=email,
                     statut=UserStatus.ACTIF,
+                    mot_de_passe_hash=hash_password(settings.ADMIN_PASSWORD),
                     role=roles[RoleName.ADMIN],
                 )
             )
+        elif admin.mot_de_passe_hash is None:
+            admin.mot_de_passe_hash = hash_password(settings.ADMIN_PASSWORD)
         db.commit()
-        print("Seed terminé : 3 rôles + admin (id=1)")
+        print(f"Seed terminé : 3 rôles + admin ({email})")
 
 
 if __name__ == "__main__":
